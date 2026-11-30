@@ -77,6 +77,7 @@ export const DAYS = [
       preNodes: [
         { label: 'Liberty Ave & 1st St (NE)', dir: 0, sweep: 0.5 },
         { label: 'Liberty Ave & Unity St (NW)', dir: Math.PI, sweep: 0.4 },
+        { label: 'Alley behind Liberty (C2, west mouth)', dir: 0, sweep: 0.25 },
       ],
       evidence: [
         { id: 'van', x: 30.5, y: 24.2, text: 'HERD Mobile Unit, screen left on: “PEDESTRIAN MATCHES TODAY: 1,204.”' },

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Memory Hole",
+  "tagline": "auto",
+  "description": "By day you write the official lies on a dull government intranet. By night you sneak through rain-soaked Ward 9 past the surveillance cameras you sited that afternoon.",
+  "genre": "auto",
+  "kind": "game",
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  },
+  "controls": "auto",
+  "players": {
+    "mode": "single"
+  }
+}
