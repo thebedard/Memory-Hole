@@ -59,6 +59,7 @@ button { font-family: inherit; }
 .tbtn:hover, .tbtn:focus-visible { color: #fff; padding-left: 10px; outline: none; }
 .tbtn:hover::before, .tbtn:focus-visible::before { transform: translateY(-50%) scale(1); }
 .tbtn.primary { font-size: 22px; font-weight: 800; }
+.title-warn { margin-top: 22px; max-width: 30em; font-size: 14px; color: var(--amber); background: rgba(0, 0, 0, 0.5); padding: 10px 14px; border-left: 3px solid var(--amber); }
 .title-foot { position: absolute; bottom: 22px; left: clamp(24px, 7vw, 120px); right: 24px; font: 400 12px var(--mono); color: #7f7b6f; }
 
 /* ---------- Transition cards ---------- */

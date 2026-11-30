@@ -553,6 +553,7 @@ export class PortalScene {
       el('div', { class: 'siting' },
         wrapEl,
         el('aside', { class: 'siting-side' },
+          el('div', { class: 'memory-note' }, el('div', { class: 'mn-k' }, 'What you remember'), el('div', { class: 'mn-t' }, { 1: 'Lost & Found bin, behind Suds & Sundries. Tonight.', 2: 'Library book drop. Tomorrow night.', 3: 'Print Works, loading dock. 3 AM.' }[this.run.day])),
           el('div', { class: 'card' }, cov),
           el('div', { class: 'card' }, el('h3', {}, 'Your placements'), list, el('p', { class: 'muted small' }, 'Click a grey pole to place a node. Click a placed node to rotate it. Right-click (or Shift-click) to remove it.')),
           el('div', { class: 'card legend' }, el('h3', {}, 'Legend'),
@@ -639,7 +640,7 @@ export class InterviewScene {
     const radios = ['$120', '$80', 'It has always been $80'].map((v, i) => el('label', { class: 'radio' }, el('input', { type: 'radio', name: 'gc', value: String(i) }), el('span', {}, v)));
     const name = el('input', { class: 'input', type: 'text', placeholder: 'First and last name', 'aria-label': 'Colleague name' });
     const none = el('input', { type: 'checkbox' });
-    const submit = el('button', { class: 'btn btn-primary' }, 'Submit self-assessment');
+    const submit = el('button', { class: 'btn btn-primary', type: 'button' }, 'Submit self-assessment');
     submit.addEventListener('click', () => {
       const v = name.value.trim();
       const gc = (radios.find((r) => r.querySelector('input').checked) || null);

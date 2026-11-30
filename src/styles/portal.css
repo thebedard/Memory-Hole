@@ -202,6 +202,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .nl-dir { color: var(--g-mute); font-size: 13px; }
 .nl-btns { display: flex; gap: 6px; margin-top: 4px; }
 .legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+.memory-note { background: #f6e27a; padding: 12px 16px 14px; margin: 0 0 18px; transform: rotate(-1.2deg); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
+.mn-k { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: #6b5a14; }
+.mn-t { font: 700 23px/1.1 'Caveat', cursive; color: #1d1d1b; margin-top: 4px; }
 .sw { display: inline-block; width: 16px; height: 12px; border: 1px solid rgba(0, 0, 0, 0.15); }
 .sw-corr { background: rgba(245, 196, 50, 0.6); }
 .sw-cov { background: #4a5f80; }

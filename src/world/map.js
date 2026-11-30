@@ -226,7 +226,7 @@ export class GameMap {
       this.addLight(cx, fy + off, Math.max(110, w * T * 0.7), opts.lightColor || [210, 230, 255], 1.0, { kind: 'shop' });
     } else if (opts.neon) {
       const off = facing === 'N' ? -10 : 10;
-      this.addLight(cx, fy + off, 70, opts.neon, 0.5, { kind: 'neon', flicker: opts.flicker });
+      this.addLight(cx, fy + off, 70, opts.neon, 0.5, { kind: 'neon', flicker: opts.flicker, fy: fy + (facing === 'N' ? 3 : -3) });
     }
     return b;
   }

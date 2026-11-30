@@ -13,6 +13,7 @@ import './styles/base.css';
 import './styles/portal.css';
 import './styles/night.css';
 
+import { og } from '@opengamehq/sdk';
 import { getMap } from './world/map.js';
 import { WorldArt, bakeLights } from './world/art.js';
 import { NightScene } from './night/night.js';
@@ -74,7 +75,7 @@ class App {
     const dt = Math.min(0.05, (t - this.last) / 1000);
     this.last = t;
     try {
-      if (this.scene && this.scene.update) this.scene.update(dt);
+      if (this.scene && this.scene.update && !this.hostPaused) this.scene.update(dt);
       if (this.scene && this.scene.render && this.mode !== 'day') this.scene.render();
     } catch (err) {
       console.error(err);
@@ -94,8 +95,24 @@ class App {
     document.documentElement.style.setProperty('--text-scale', String(this.settings.textScale || 1));
   }
 
+  // ---------- OpenGame host ----------
+  // Nothing here is required: outside OpenGame init resolves at once and nothing else fires.
+  connectHost() {
+    this.hostStarted = og.init().catch(() => null);
+    og.onPause((paused) => {
+      this.hostPaused = !!paused;
+      input.clear();
+      if (audio.ctx) {
+        if (paused) audio.ctx.suspend();
+        else audio.ctx.resume();
+      }
+    });
+    og.audio.onHostMute((muted) => audio.setMuted(!!muted));
+  }
+
   // ---------- Boot ----------
   async boot() {
+    this.connectHost();
     const bar = document.getElementById('load-fill');
     const label = document.getElementById('load-label');
     this.bootTimes = [];
@@ -126,6 +143,8 @@ class App {
     document.getElementById('loading').classList.add('done');
     setTimeout(() => document.getElementById('loading').remove(), 700);
     this.toTitle();
+    // The title is the first frame the player can act in.
+    Promise.resolve(this.hostStarted).then(() => { try { og.ready(); } catch { /* outside OpenGame */ } });
   }
 
   // ---------- Scenes ----------
@@ -154,7 +173,10 @@ class App {
         el('div', { class: 'title-kicker' }, 'Ward 9 · Present day'),
         el('h1', { class: 'title-logo' }, el('span', {}, 'MEMORY'), el('span', {}, 'HOLE')),
         el('p', { class: 'title-tag' }, 'By day you write the official lies. By night you sneak past them.'),
-        menu),
+        menu,
+        window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches
+          ? el('p', { class: 'title-warn' }, 'Memory Hole is played with a keyboard and mouse. On a phone or tablet you can read the day, but the nights need a keyboard.')
+          : null),
       el('div', { class: 'title-foot' }, 'All surveillance in this game is fictional. Any resemblance to your neighborhood is a coincidence.'));
     this.layer.append(title);
     requestAnimationFrame(() => title.classList.add('in'));

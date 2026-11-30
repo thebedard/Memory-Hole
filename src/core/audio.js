@@ -19,7 +19,7 @@ class AudioEngine {
     this.ctx = new AC();
     const c = this.ctx;
     this.master = c.createGain();
-    this.master.gain.value = this.vol.master;
+    this.master.gain.value = this.muted ? 0 : this.vol.master;
     this.master.connect(c.destination);
     this.comp = c.createDynamicsCompressor();
     this.comp.threshold.value = -14;

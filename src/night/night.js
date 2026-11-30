@@ -192,9 +192,15 @@ export class NightScene {
       h.hint,
     );
     if (this.dayN === 1) {
-      h.hint.innerHTML = '<b>WASD</b> move · <b>Shift</b> sneak · <b>Space</b> run · <b>E</b> interact · <b>Q</b> drop or pick up phone · <b>M</b> map · <b>Esc</b> pause';
-      h.hint.classList.add('show');
-      setTimeout(() => h.hint.classList.remove('show'), 16000);
+      const hints = [
+        '<b>WASD</b> move · <b>Shift</b> sneak · <b>Space</b> run · <b>E</b> interact · <b>Q</b> drop or pick up phone · <b>M</b> map · <b>Esc</b> pause',
+        '<span class="hc hc-red"></span>HERD cameras · <span class="hc hc-blue"></span>doorbells react to movement · <span class="hc hc-yel"></span>Ambassadors · Hold <b>Shift</b> in a hedge to hide',
+        'Back alleys and yards are darker and less watched. Lit sidewalks make you easy to match.',
+      ];
+      hints.forEach((txt, i) => {
+        setTimeout(() => { if (!this.hudEls) return; h.hint.innerHTML = txt; h.hint.classList.add('show'); }, 4500 + i * 9000);
+        setTimeout(() => { if (this.hudEls) h.hint.classList.remove('show'); }, 4500 + i * 9000 + 8200);
+      });
     }
     this.app.layer.append(hud);
     this.hud = hud;
@@ -263,6 +269,7 @@ export class NightScene {
   // ---------- Update ----------
   update(dt) {
     dt = Math.min(dt, 0.05);
+    this.frameDt = dt;
     this.t += dt;
     this.flash = Math.max(0, this.flash - dt * 2.2);
     this.shake = Math.max(0, this.shake - dt * 10);
@@ -746,8 +753,9 @@ export class NightScene {
       if (this.personOfInterest) {
         const a = this.dispatch(x, y, null);
         this.notify('Find My Citizen', a ? `Your location was shared with ${a.name}. Stay where you are!` : 'Your location was shared with 3 partners.', 'warn');
-      } else {
-        this.notify('Find My Citizen', 'Your location was shared with 3 trusted partners.', 'quiet');
+      } else if (!this.firstPingShown) {
+        this.firstPingShown = true;
+        this.notify('Find My Citizen', 'Your location is shared with 3 trusted partners every 30 seconds. It only matters once they are interested in you.', 'quiet');
       }
     }
     if (input.wasPressed('KeyQ')) {
@@ -789,7 +797,9 @@ export class NightScene {
       }
     }
     const home = this.map.landmarks.home;
-    if (!action && Math.hypot(p.x - home.x, p.y - home.y) < 34 && this.clock > 3) {
+    const dHome = Math.hypot(p.x - home.x, p.y - home.y);
+    if (dHome > 110) this.leftHome = true;
+    if (!action && dHome < 34 && this.leftHome) {
       prompt = this.objDone ? '<b>E</b> Go inside and sleep' : '<b>E</b> Go back inside (Jo is still waiting)';
       action = () => this.tryHome();
     }
@@ -808,7 +818,7 @@ export class NightScene {
 
   meeting() {
     const lines = JO_MEETING.slice();
-    if (this.player.hasPhone) lines.splice(1, 0, { who: 'Jo', text: 'Wait, is that your phone? It already told them where you are. Never mind. We’re here now.' });
+    if (this.player.hasPhone) lines[0] = { who: 'Jo', text: 'You came. Is that your phone? It already told them where you are. Never mind. We’re here now.' };
     const body = el('div', { class: 'dialogue' });
     const card = this.openModal(el('div', { class: 'note-card dialogue-card' }, el('div', { class: 'note-kicker' }, 'Old Print Works, loading dock'), body));
     let i = 0;
@@ -1096,7 +1106,7 @@ export class NightScene {
     const inView = (x, y, m = 60) => x > vx - m && x < vx + vw + m && y > vy - m && y < vy + vh + m;
 
     // Splashes.
-    for (const s of this.splashes) s.t += 1 / 60;
+    for (const s of this.splashes) s.t += this.frameDt || 1 / 60;
     this.splashes = this.splashes.filter((s) => s.t < 0.4);
     g.strokeStyle = 'rgba(190,210,230,0.35)';
     for (const s of this.splashes) { g.beginPath(); g.ellipse(s.x, s.y, 3 + s.t * 18, 1.5 + s.t * 8, 0, 0, Math.PI * 2); g.stroke(); }
@@ -1121,13 +1131,20 @@ export class NightScene {
       g.globalAlpha = 1;
     }
     this.drawCanopy(g, inView);
-    for (const pg of this.pigeons) if (inView(pg.x, pg.y)) drawPigeon(g, pg, this.t);
 
     // Lighting.
     this.renderLighting(g, vx, vy, vw, vh, z);
 
-    // Glow and readable overlays.
+    // Pigeons fly above the street light, so they are drawn after it, dimmed to sit in the night.
     g.setTransform(dpr * z, 0, 0, dpr * z, -vx * dpr * z, -vy * dpr * z);
+    if (this.pigeons.length) {
+      g.save();
+      g.filter = 'brightness(0.62) saturate(0.8)';
+      for (const pg of this.pigeons) if (inView(pg.x, pg.y)) drawPigeon(g, pg, this.t);
+      g.restore();
+    }
+
+    // Glow and readable overlays.
     g.globalCompositeOperation = 'lighter';
     this.renderGlows(g, inView);
     g.globalCompositeOperation = 'source-over';
@@ -1146,7 +1163,7 @@ export class NightScene {
       const r = Math.hypot(cw, ch) / 2;
       const grad = g.createRadialGradient(cw / 2, ch / 2, r * 0.45, cw / 2, ch / 2, r);
       grad.addColorStop(0, 'rgba(200,30,25,0)');
-      grad.addColorStop(1, `rgba(200,30,25,${0.12 + m * 0.33})`);
+      grad.addColorStop(1, `rgba(200,30,25,${0.06 + m * 0.22})`);
       g.fillStyle = grad;
       g.fillRect(0, 0, cw, ch);
     }
@@ -1280,8 +1297,8 @@ export class NightScene {
         glow.addColorStop(1, `rgba(${r},${gg},${b},0)`);
         g.fillStyle = glow;
         g.beginPath(); g.arc(l.x, l.y, 46, 0, Math.PI * 2); g.fill();
-        // The tube itself, along the storefront.
-        const fy = l.y + (l.y % T < T / 2 ? 6 : -6);
+        // The tube itself, on the storefront edge.
+        const fy = l.fy ?? l.y;
         g.strokeStyle = `rgba(${Math.min(255, r + 60)},${Math.min(255, gg + 60)},${Math.min(255, b + 60)},${0.85 * k})`;
         g.lineWidth = 2;
         g.beginPath(); g.moveTo(l.x - 24, fy); g.lineTo(l.x + 24, fy); g.stroke();
@@ -1474,16 +1491,26 @@ export class NightScene {
     g.globalCompositeOperation = 'lighter';
     g.lineWidth = 1;
     const slant = 0.18;
-    const dt = 1 / 60;
+    const dt = this.frameDt || 1 / 60;
+    // Three brightness bands, one path each.
+    const bands = [[], [], []];
     for (const r of this.rain) {
       r.y += r.v * dt * 1.6;
       r.x += r.v * dt * 1.6 * slant * (ch / cw);
       if (r.y > 1.05) { r.y = -0.05; r.x = Math.random() * 1.1 - 0.1; }
       if (r.x > 1.05) r.x -= 1.1;
-      const x = r.x * cw, y = r.y * ch;
-      g.strokeStyle = `rgba(170,190,220,${r.a})`;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x - r.l * slant, y - r.l); g.stroke();
+      bands[r.a < 0.17 ? 0 : r.a < 0.25 ? 1 : 2].push(r);
     }
+    const alphas = [0.13, 0.21, 0.29];
+    bands.forEach((band, i) => {
+      g.strokeStyle = `rgba(170,190,220,${alphas[i]})`;
+      g.beginPath();
+      for (const r of band) {
+        const x = r.x * cw, y = r.y * ch;
+        g.moveTo(x, y); g.lineTo(x - r.l * slant, y - r.l);
+      }
+      g.stroke();
+    });
     g.restore();
   }
 

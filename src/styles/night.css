@@ -46,6 +46,10 @@
 .hud-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); font-size: 13px; color: #cfcab9; background: rgba(8, 10, 14, 0.66); padding: 8px 14px; border-radius: 3px; opacity: 0; transition: opacity 0.6s; white-space: nowrap; }
 .hud-hint.show { opacity: 1; }
 .hud-hint b { color: #fff; font-family: var(--mono); }
+.hc { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 6px 0 2px; vertical-align: -1px; }
+.hc-red { background: #ff5a4a; }
+.hc-blue { background: #5aa9ff; }
+.hc-yel { background: #ffd24a; }
 
 .hud-snaps { position: absolute; left: 24px; top: 110px; display: flex; flex-direction: column; gap: 10px; }
 .snap { background: #f3f1ea; padding: 8px 8px 10px; width: 236px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); transform: translateX(-40px) rotate(-4deg); opacity: 0; transition: transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s; }
