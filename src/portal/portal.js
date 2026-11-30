@@ -513,7 +513,27 @@ export class PortalScene {
       audio.click();
       draw();
     };
-    const removeN = (n) => { placed.splice(placed.indexOf(n), 1); audio.click(); draw(); };
+    const removeN = (n) => { placed.splice(placed.indexOf(n), 1); audio.click(); draw(); refreshPicker(); };
+    // Keyboard route: pick a pole from a list.
+    const picker = el('select', { class: 'select', 'aria-label': 'Available poles' });
+    const placeBtn = el('button', { class: 'btn btn-sm', type: 'button' }, 'Place node');
+    const refreshPicker = () => {
+      picker.innerHTML = '';
+      for (const site of map.poleSites) {
+        if (!allowed(site) || placed.some((p) => p.siteId === site.id)) continue;
+        picker.append(el('option', { value: site.id }, site.label));
+      }
+    };
+    placeBtn.addEventListener('click', () => {
+      const site = map.siteById(picker.value);
+      if (!site) return;
+      if (placed.length >= t.units) { toast(this.toasts, 'All nodes are placed. Remove one to move it.', 'warn'); audio.error(); return; }
+      placed.push({ siteId: site.id, dir: site.dirs[0] });
+      audio.stamp();
+      draw();
+      refreshPicker();
+    });
+    refreshPicker();
     const siteAt = (e) => {
       const r = c.getBoundingClientRect();
       const tx = ((e.clientX - r.left) / r.width) * W, ty = ((e.clientY - r.top) / r.height) * H;
@@ -536,6 +556,7 @@ export class PortalScene {
       placed.push({ siteId: h.id, dir: h.dirs[0] });
       audio.stamp();
       draw();
+      refreshPicker();
     });
     submit.addEventListener('click', () => {
       for (const n of placed) this.run.nodes.push({ siteId: n.siteId, dir: n.dir, day: this.run.day });
@@ -555,7 +576,8 @@ export class PortalScene {
         el('aside', { class: 'siting-side' },
           el('div', { class: 'memory-note' }, el('div', { class: 'mn-k' }, 'What you remember'), el('div', { class: 'mn-t' }, { 1: 'Lost & Found bin, behind Suds & Sundries. Tonight.', 2: 'Library book drop. Tomorrow night.', 3: 'Print Works, loading dock. 3 AM.' }[this.run.day])),
           el('div', { class: 'card' }, cov),
-          el('div', { class: 'card' }, el('h3', {}, 'Your placements'), list, el('p', { class: 'muted small' }, 'Click a grey pole to place a node. Click a placed node to rotate it. Right-click (or Shift-click) to remove it.')),
+          el('div', { class: 'card' }, el('h3', {}, 'Your placements'), list, el('p', { class: 'muted small' }, 'Click a grey pole to place a node. Click a placed node to rotate it. Right-click (or Shift-click) to remove it.'),
+            el('div', { class: 'picker' }, picker, placeBtn)),
           el('div', { class: 'card legend' }, el('h3', {}, 'Legend'),
             el('div', {}, el('i', { class: 'sw sw-corr' }), 'Priority corridor'),
             el('div', {}, el('i', { class: 'sw sw-cov' }), 'Covered corridor'),
@@ -597,7 +619,7 @@ export class PortalScene {
       log.scrollTop = log.scrollHeight;
       setTimeout(() => { typing.classList.remove('typing'); typing.textContent = x.a; audio.notify(); log.scrollTop = log.scrollHeight; }, 900);
     } }, x.q)));
-    panel.append(el('div', { class: 'assist-head' }, 'PACE Assistant', el('button', { class: 'assist-x', 'aria-label': 'Close', onclick: () => wrap.classList.remove('open') }, '×')), log, qs);
+    panel.append(el('div', { class: 'assist-head' }, 'PACE Assistant', el('button', { class: 'assist-x', 'aria-label': 'Close', html: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', onclick: () => wrap.classList.remove('open') })), log, qs);
     const btn = el('button', { class: 'assist-btn', onclick: () => { audio.click(); wrap.classList.toggle('open'); } }, el('span', { html: ICONS.chat }), 'Ask PACE');
     const wrap = el('div', { class: 'assist' }, panel, btn);
     return wrap;

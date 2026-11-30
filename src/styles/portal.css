@@ -28,7 +28,8 @@
 .gov-banner { background: #f0f0f0; font-size: 12px; color: #1b1b1b; border-bottom: 1px solid #e2e2e2; }
 .gov-banner-in { max-width: 1240px; margin: 0 auto; padding: 4px 24px; display: flex; align-items: center; gap: 8px; }
 .gov-how { border: 0; background: none; color: var(--g-blue); text-decoration: underline; font-size: 12px; cursor: pointer; padding: 0; }
-.gov-how::after { content: ' ▾'; text-decoration: none; display: inline-block; margin-left: 3px; }
+.gov-how::after { content: ''; display: inline-block; width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin: 0 0 3px 6px; transition: transform 0.2s; }
+.gov-banner.open .gov-how::after { transform: rotate(225deg); margin-bottom: 0; }
 .gov-banner-more { display: none; max-width: 1240px; margin: 0 auto; padding: 10px 24px 14px; gap: 40px; grid-template-columns: 1fr 1fr; }
 .gov-banner.open .gov-banner-more { display: grid; }
 .gov-banner-more p { margin: 2px 0 0; color: #3d3d3d; }
@@ -202,6 +203,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .nl-dir { color: var(--g-mute); font-size: 13px; }
 .nl-btns { display: flex; gap: 6px; margin-top: 4px; }
 .legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+.picker { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.picker .select { font-size: 13px; padding: 6px 8px; }
 .memory-note { background: #f6e27a; padding: 12px 16px 14px; margin: 0 0 18px; transform: rotate(-1.2deg); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
 .mn-k { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: #6b5a14; }
 .mn-t { font: 700 23px/1.1 'Caveat', cursive; color: #1d1d1b; margin-top: 4px; }

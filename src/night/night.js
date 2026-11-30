@@ -801,6 +801,7 @@ export class NightScene {
     if (dHome > 110) this.leftHome = true;
     if (!action && dHome < 34 && this.leftHome) {
       prompt = this.objDone ? '<b>E</b> Go inside and sleep' : '<b>E</b> Go back inside (Jo is still waiting)';
+      if (this.phone.onGround) prompt += ' · your phone is still out there';
       action = () => this.tryHome();
     }
     if (!action && this.phone.onGround && Math.hypot(p.x - this.phone.x, p.y - this.phone.y) < 34) prompt = '<b>Q</b> Pick up your phone';
@@ -966,17 +967,17 @@ export class NightScene {
         el('li', {}, el('b', {}, 'Q'), ' Drop or pick up your phone (it pings every 30s)'),
         el('li', {}, el('b', {}, 'M'), ' Map')),
       el('div', { class: 'choice-row' },
-        el('button', { class: 'btn btn-primary', onclick: () => { this.closeModal(card); this.paused = false; } }, 'Resume'),
+        el('button', { class: 'btn btn-primary', onclick: () => resume() }, 'Resume'),
         el('button', { class: 'btn', onclick: () => this.app.openSettings() }, 'Settings'),
-        el('button', { class: 'btn', onclick: () => { this.closeModal(card); this.paused = false; this.app.toTitle(); } }, 'Quit to title'))));
+        el('button', { class: 'btn', onclick: () => { resume(); this.app.toTitle(); } }, 'Quit to title'))));
     setTimeout(() => card.querySelector('.btn-primary').focus(), 50);
     const onKey = (e) => {
-      if ((e.code === 'Escape' || e.code === 'KeyP') && this.paused) {
-        e.preventDefault();
-        window.removeEventListener('keydown', onKey);
-        this.closeModal(card);
-        this.paused = false;
-      }
+      if ((e.code === 'Escape' || e.code === 'KeyP') && this.paused) { e.preventDefault(); resume(); }
+    };
+    const resume = () => {
+      window.removeEventListener('keydown', onKey);
+      this.closeModal(card);
+      this.paused = false;
     };
     setTimeout(() => window.addEventListener('keydown', onKey), 100);
   }
