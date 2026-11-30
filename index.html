@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Memory Hole</title>
+    <meta name="description" content="By day you write the official lies on a dull government website. By night you sneak past the cameras you sited." />
+    <meta name="theme-color" content="#0b0d12" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231b2f52'/%3E%3Cpath d='M5 16q11-11 22 0q-11 11-22 0z' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231b2f52'/%3E%3C/svg%3E" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0d12; }
+      #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b0d12; color: #cfd3da; z-index: 50; font: 600 13px system-ui, sans-serif; letter-spacing: .08em; transition: opacity .6s; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      .ld { width: min(360px, 70vw); text-align: center; }
+      .ld-title { font: 900 28px Georgia, serif; letter-spacing: .22em; color: #e9e4d6; margin-bottom: 22px; }
+      .ld-track { height: 3px; background: #1d222c; overflow: hidden; }
+      #load-fill { height: 100%; width: 0; background: #d9493c; transition: width .25s; }
+      #load-label { margin-top: 12px; opacity: .7; text-transform: uppercase; font-size: 11px; }
+    </style>
+  </head>
+  <body data-mode="loading">
+    <canvas id="world" aria-label="Ward 9 at night"></canvas>
+    <div id="layer"></div>
+    <div id="loading" role="status" aria-live="polite">
+      <div class="ld">
+        <div class="ld-title">MEMORY HOLE</div>
+        <div class="ld-track"><div id="load-fill"></div></div>
+        <div id="load-label">Starting</div>
+      </div>
+    </div>
+    <noscript><p style="color:#ddd;font-family:sans-serif;padding:2em">Memory Hole needs JavaScript to run.</p></noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
